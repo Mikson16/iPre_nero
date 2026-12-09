@@ -1,0 +1,38 @@
+controller:
+  max_joint_velocity: 0.5
+
+cbf:
+  enabled: true
+  alpha: 3.0
+  d_margin: 0.02
+  tracking_buffer: 0.01
+
+cubes:
+  side_length: 0.06
+  speed: 0.07
+  start_distance: 0.40
+  exit_distance: 0.25
+  initial_delay: 1.0
+  interval: 1.5
+
+  sequence:
+  - name: cube_0
+    from_direction: [1.0, 0.0, 0.0]
+
+  - name: cube_1
+    from_direction: [0.0, -1.0, 0.0]
+
+  - name: cube_2
+    from_direction: [-0.4, 0.3, 1.0]
+
+capsules:
+  base: 0.055
+  upper_arm: 0.050
+  forearm: 0.045
+  wrist: 0.040
+  gripper: 0.060
+
+visualization:
+  show_capsules: true
+  show_safety_boundary: true
+  show_trajectory: true
