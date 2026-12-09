@@ -1,0 +1,65 @@
+goal_ee_pos:
+- 0.25
+- -0.0235
+- 0.6
+controller:
+  kp: 2.0
+  damping: 0.04
+  max_joint_velocity: 0.5
+  goal_tolerance: 0.02
+cbf:
+  enabled: true
+  alpha: 3.0
+  d_margin: 0.02
+obstacles:
+- name: sphere_0
+  position: null
+  path_fraction: 0.28
+  auto_offset: 0.075
+  side: 1
+  radius: 0.02
+  velocity:
+  - 0.0
+  - 0.0
+  - 0.0
+- name: sphere_1
+  position: null
+  path_fraction: 0.43
+  auto_offset: 0.065
+  side: -1
+  radius: 0.025
+  velocity:
+  - 0.0
+  - 0.0
+  - 0.0
+- name: sphere_2
+  position: null
+  path_fraction: 0.58
+  auto_offset: 0.075
+  side: 1
+  radius: 0.02
+  velocity:
+  - 0.0
+  - 0.0
+  - 0.0
+- name: sphere_3
+  position: null
+  path_fraction: 0.72
+  auto_offset: 0.065
+  side: -1
+  radius: 0.025
+  velocity:
+  - 0.0
+  - 0.0
+  - 0.0
+capsules:
+  base: 0.055
+  upper_arm: 0.05
+  forearm: 0.045
+  wrist: 0.04
+  gripper: 0.06
+visualization:
+  show_capsules: true
+  show_safety_boundary: true
+simulation:
+  max_duration: 30.0

@@ -16,6 +16,8 @@ Feedback (publicaciones):
   feedback/joint_states JointState   joint1..7, 'gripper' (ancho total, m), y despues los
                                      joints de MuJoCo (gripper_joint1/2, por dedo)
   feedback/tcp_pose     PoseStamped  pose de link7 respecto a base_link
+  proximity             Range        sensor de proximidad simulado (sim_proximity.py)
+  feedback/cubo_*       ...          cinta del cubo, escucha control/cubo (sim_cubo.py)
 
 Convenciones:
   - Poses en el marco de base_link, cuaternion ROS (x, y, z, w). Por defecto la pose
@@ -46,8 +48,12 @@ import mujoco.viewer
 
 import rclpy
 from rclpy.node import Node
+from rclpy.utilities import remove_ros_args
 from sensor_msgs.msg import JointState
 from geometry_msgs.msg import PoseStamped, PoseArray
+
+from sim_cubo import SimCubo
+from sim_proximity import SimProximitySensor
 
 ARM_JOINTS = [f'joint{i}' for i in range(1, 8)]
 FLANGE_BODY = 'link7'
@@ -281,6 +287,11 @@ class MujocoBridge(Node):
         self.feedback_pub = self.create_publisher(JointState, feedback_topic, 10)
         self.tcp_pub = self.create_publisher(PoseStamped, 'feedback/tcp_pose', 10)
         self.create_timer(1.0 / rate_hz, self._publish_feedback)
+
+        # P4: sensor de proximidad simulado en /proximity.
+        self.proximity = SimProximitySensor(self, self.model, self.data, self._data_lock)
+        # Cinta del cubo: /control/cubo -> feedback/cubo_pose, cubo_contacto, cubo_agarre.
+        self.cubo = SimCubo(self, self.model, self.data, self._data_lock)
 
         self.get_logger().info(
             f'Comandos: "{control_topic}" (directo), "{move_j_topic}", control/move_p, '
@@ -640,6 +651,7 @@ class MujocoBridge(Node):
     def step(self):
         with self._data_lock:
             self._advance_trajectory()
+            self.cubo.step()
             mujoco.mj_step(self.model, self.data)
 
 
@@ -665,7 +677,8 @@ def main():
     parser.add_argument('--flange-zero-identity', action='store_true',
                         default=os.environ.get('NERO_FLANGE_ZERO_IDENTITY', '') in ('1', 'true', 'True'),
                         help='Orientacion de la brida relativa a la pose en cero (identidad con q=0)')
-    args = parser.parse_args()
+    # Los argumentos --ros-args (p. ej. -p proximity.topic:=...) son para rclpy.
+    args = parser.parse_args(remove_ros_args(sys.argv)[1:])
 
     rclpy.init(args=sys.argv)
     bridge = MujocoBridge(args.scene, args.control_topic, args.feedback_topic, args.rate,
